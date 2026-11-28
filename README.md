@@ -1,71 +1,32 @@
 # FileOps
 
-A private, offline file converter for macOS. Drag a file, tap a key, and a small wheel appears
-under the pointer: drop the file on a format and the converted copy is saved next to the original.
+A private, offline file converter for macOS. Drag a file, tap a key, and a wheel of choices appears
+under the pointer: drop the file on a format, a tool or an action, and the result is saved next to
+the original.
 
 Everything happens on your Mac. FileOps runs in the macOS App Sandbox **without any network
-permission**, so the system itself blocks it from connecting anywhere. Your files are never uploaded.
+permission**, so the system itself stops it from connecting anywhere. Your files are never uploaded.
 
-## What it does
+- [Install](#install)
+- [How it works](#how-it-works)
+- [What it can do](#what-it-can-do)
+- [Settings](#settings)
+- [Privacy: how FileOps stays offline](#privacy-how-fileops-stays-offline)
+- [Limitations](#limitations)
+- [Troubleshooting](#troubleshooting)
+- [Uninstalling](#uninstalling)
+- [Building from source and contributing](#building-from-source-and-contributing)
 
-**Convert**
+## Install
 
-| Kind | From | To |
-|---|---|---|
-| Images | JPG, PNG, HEIC, WebP, AVIF, TIFF, BMP, GIF, SVG, camera RAW (DNG, CR2/CR3, NEF, ARW, RAF, ORF, RW2 …) | JPG, PNG, HEIC, WebP, AVIF, TIFF, BMP, GIF, PDF |
-| Video | MP4, MOV, MKV, WebM, AVI, WMV and more | MP4, MOV, MKV, WebM, AVI, WMV, GIF, MP3, M4A, WAV |
-| Audio | MP3, M4A, WAV, FLAC, OGG, Opus, AIFF, WMA and more | each other |
-| PDF | PDF | DOCX, PPTX, XLSX, JPG, PNG, EPUB, TXT, Markdown, HTML, SVG, PDF/A |
-| Documents | DOCX, DOC, ODT, RTF, RTFD, HTML, Markdown, TXT, EPUB, Pages (read only), text clippings | DOCX, PDF, Markdown, TXT, HTML, EPUB, RTF, ODT |
-| Slides | PPTX, PPT | PDF, PNG, JPG |
-| Spreadsheets | XLSX, XLS, ODS, CSV, TSV | XLSX, ODS, CSV, TSV, PDF, HTML |
-| Subtitles | SRT, VTT | SRT, VTT, TXT |
-| Archives | ZIP, TAR, TAR.GZ, GZIP, RAR, 7Z (extract) | Extract, ZIP, TAR, TAR.GZ |
-
-**Tools**
-
-- Images: compress (to a size or a percentage), resize, crop, adjust, annotate, redact, read QR codes,
-  combine into a PDF or a collage.
-- Audio and video: compress, trim, split, join, change speed, crop, take snapshots, redact areas,
-  mute, normalise loudness, bleep ranges, mono/stereo.
-- PDF: compress, merge, split, reorder or delete pages, redact (the text under a box is really removed).
-- Metadata: view, edit or strip it from images, audio, video, PDF and Office files.
-- Make an archive from any files or folders.
-
-**Actions:** AirDrop, a floating shelf to park files on, copy, move, copy path, open in Terminal.
-
-Some conversions are best-effort: PDF → DOCX/XLSX reconstructs the layout heuristically, slides
-render a common subset of PowerPoint drawing features, and Pages documents can be read but not written.
-
-## How to use it
-
-FileOps lives in the menu bar.
-
-- **Drag a file** (from Finder, the Desktop, anywhere) and, while still dragging, tap:
-  - **⇧ Shift** for the Convert wheel,
-  - **⌘ Command** for the Tools wheel,
-  - **⇧⌘ Shift-Command** for the Actions wheel.
-
-  Drop the file on a segment. Several files at once work too. The keys can be changed in Settings.
-- **From the keyboard:** select files in Finder and press **⌃⌥Space**. Use the arrow keys, Return to
-  choose, Tab to switch wheels and Esc to cancel.
-- **Right-click** files in Finder → Services → **Open in FileOps Wheel**, or use **Convert or Edit
-  Files…** in the menu bar.
-
-The first time you save into a folder, FileOps asks once for permission to write there (choosing a
-parent folder, such as your home folder, covers everything inside it).
-
-No Accessibility or Input Monitoring permission is needed. The only prompt you may see is macOS asking
-whether FileOps may read Finder's selection, for the ⌃⌥Space shortcut.
-
-## Install with Homebrew
+Requires an Apple-silicon Mac with macOS 13 Ventura or later.
 
 ```bash
 brew install Garvit-Agr/tap/fileops
 ```
 
-Homebrew downloads the source code, builds FileOps on your Mac (about 5 minutes the first time; the
-Xcode Command Line Tools are needed) and keeps it updated with `brew upgrade fileops`. Then start it:
+Homebrew downloads the source code and builds FileOps on your Mac (about 5 minutes the first time;
+the Xcode Command Line Tools are needed). Then start it:
 
 ```bash
 fileops
@@ -77,143 +38,185 @@ To also find it in Spotlight and `/Applications`:
 ln -sfn "$(brew --prefix)/opt/fileops/FileOps.app" /Applications/FileOps.app
 ```
 
-Builds installed this way leave out Check for Updates' updater: Homebrew does that job, so the
-installed app has no network part at all.
+Update it later with `brew upgrade fileops`.
 
-Don't have Homebrew? See step 2 under [Building from source](#building-from-source), or build it
-yourself with the steps there.
-
-## Requirements
-
-- macOS 13 Ventura or later, Apple silicon
-- To build:
-  - the Xcode Command Line Tools with Swift 5.10 or later (`xcode-select --install`; full Xcode is not
-    needed). With Swift 6.2 or later (the macOS 26 SDK) the app also gets the Liquid Glass look on
-    macOS 26; older toolchains build it with the standard translucent look.
-  - [Homebrew](https://brew.sh), for `pkgconf` (installation steps below)
-  - about 1 GB of free disk space while building (temporary files are deleted afterwards)
-
-## Building from source
-
-**1. Install the Command Line Tools** (skip if `xcode-select -p` already prints a path):
-
-```bash
-xcode-select --install
-```
-
-**2. Make sure Homebrew is installed.** Check with:
-
-```bash
-brew --version
-```
-
-If that says `command not found`, install Homebrew (the official command from [brew.sh](https://brew.sh)):
+**No Homebrew?** Check with `brew --version`. If it says `command not found`, install it with the
+official command from [brew.sh](https://brew.sh), then follow the two lines it prints at the end to
+add `brew` to your shell:
 
 ```bash
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 ```
 
-Then add it to your shell as the installer tells you at the end. On Apple silicon that is:
+You can also build FileOps yourself: see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
-```bash
-echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile
-```
-```bash
-eval "$(/opt/homebrew/bin/brew shellenv)"
-```
+## How it works
 
-**3. Get the code and build:**
+FileOps lives in the menu bar (the hexagon icon). There's no window to open: you use it from Finder.
 
-```bash
-git clone https://github.com/Garvit-Agr/fileops.git
-cd fileops
-brew install pkgconf
-scripts/build_vendor.sh   # builds the audio/video helper (downloads ~35 MB of source, ~5 minutes, once)
-scripts/bundle.sh         # builds and signs build/FileOps.app
-open build/FileOps.app
-```
+### 1. Open a wheel
 
-To keep it, drag `build/FileOps.app` into `/Applications`.
+**Start dragging one or more files** (from Finder, the Desktop, a Dock stack, anywhere) and, while
+the mouse button is still down, **tap a key**:
 
-`build_vendor.sh` compiles a minimal, LGPL-only build of FFmpeg together with libvpx, LAME, Opus,
-libogg, libvorbis and libwebp from their official release tarballs, with networking disabled. The
-versions are listed in `scripts/vendor-packages.txt`. Temporary build files are deleted afterwards.
+| Tap | Wheel | Shows |
+|---|---|---|
+| **⇧ Shift** | Convert | the formats these files can be turned into |
+| **⌘ Command** | Tools | edits such as compress, trim, crop, merge, redact |
+| **⇧⌘ Shift-Command** | Actions | AirDrop, shelf, copy, move, copy path, Terminal |
 
-## Updating the bundled libraries
+The wheel opens under the pointer and only offers what fits the files you're dragging: a photo gets
+image formats, a PDF gets PDF tools, a mix of files gets what they have in common. Tapping another
+key while the wheel is open switches to that wheel. The keys can be changed in Settings.
 
-Installed with Homebrew? Just run `brew upgrade fileops`. For builds from source,
-**Check for Updates…** in the menu bar compares the libraries in the audio/video helper with their
-latest releases and lists old → new. You can ignore them, pick some or take them all. An upgrade
-downloads and builds the new versions in the background, tests them, swaps them in and restarts
-FileOps; if anything fails, the current versions stay in place.
+Finder uses ⌥ and ⌘ during a drag to choose copy or move. If you were already holding one of them
+when the drag started, FileOps waits until you let go before it listens for its own keys.
 
-This works when FileOps was built from a clone of this repository, because the new versions are
-compiled in that folder. The same can be done from the command line:
+### 2. Drop on a choice
 
-```bash
-scripts/check_updates.sh
-```
+Move over a segment and let go of the files. **Dropping in the centre or outside the wheel cancels.**
+When there are more than eight choices, the last segment says **More**: rest on it for half a second
+to see the next page.
+
+### 3. Get the result
+
+- **Conversions** start straight away. A small progress panel appears at the top right with a cancel
+  button, and the result is revealed in Finder when it's done (this can be turned off).
+- **Results are saved next to the original, which is never changed.** A converted copy keeps the
+  name (`photo.jpg` → `photo.heic`); tools add what they did (`clip-trimmed.mov`,
+  `report-compressed.pdf`, `photo-clean.jpg`). If a name is taken, FileOps uses `photo 2.heic`
+  rather than overwriting. Outputs with many files, such as one image per PDF page, go into a new
+  folder (`report pages`).
+- **Tools that need choices** open a small window first:
+  - **Crop or redact** an image or video: drag a box over the picture.
+  - **Annotate:** draw boxes, ovals, arrows, freehand lines and text. **Adjust:** exposure,
+    contrast, saturation, warmth and sharpness, with a live preview.
+  - **Trim, split or bleep** audio and video: set the times on a timeline.
+  - **Organize Pages** (PDF): a grid of the pages to reorder or delete.
+  - **Metadata:** a table of every tag, to view, edit or clear.
+  - Others ask a few options, such as the target size for Compress.
+- **Several files at once** work everywhere: each is converted, and tools like Merge PDFs, Join
+  clips, Collage and Archive combine them into one result.
+
+### Other ways to open the wheel
+
+- **Keyboard:** select files in Finder and press **⌃⌥Space**. The arrow keys move, Return chooses,
+  Tab switches between the three wheels and Esc cancels.
+- **Finder's right-click menu:** Services → **Open in FileOps Wheel**.
+- **Open With → FileOps**, or **Convert or Edit Files…** in the menu bar to pick files.
+
+### The shelf
+
+The **Float** action (or **Show Shelf** in the menu bar) parks files in a small floating window that
+stays on top. Drag them out again whenever you need them, into another app, a mail or a folder.
+
+### The first time
+
+The first time FileOps saves into a folder, it asks once for permission to write there. That's the
+macOS sandbox at work: choosing a parent folder, such as your home folder, covers everything inside
+it. Allowed folders are listed, and can be removed, in Settings → Folders.
+
+No Accessibility, Input Monitoring or Full Disk Access permission is needed. The only other prompt
+you may see is macOS asking whether FileOps may read Finder's selection, for the ⌃⌥Space shortcut.
+
+## What it can do
+
+### Convert
+
+| Kind | From | To |
+|---|---|---|
+| Images | JPG, PNG, HEIC, WebP, AVIF, TIFF, BMP, GIF, SVG, camera RAW (DNG, CR2/CR3, NEF, ARW, RAF, ORF, RW2 …) | JPG, PNG, HEIC, WebP, AVIF, TIFF, BMP, GIF, PDF |
+| Video | MP4, MOV, MKV, WebM, AVI, WMV and more | MP4, MOV, MKV, WebM, AVI, WMV, GIF, MP3, M4A, WAV |
+| Audio | MP3, M4A, WAV, FLAC, OGG, Opus, AIFF, WMA and more | each other |
+| PDF | PDF | DOCX, PPTX, XLSX, JPG, PNG, EPUB, TXT, Markdown, HTML, SVG, PDF/A |
+| Documents | DOCX, DOC, ODT, RTF, RTFD, HTML, Markdown, TXT, EPUB, Pages (read only), text clippings | DOCX, PDF, Markdown, TXT, HTML, EPUB, RTF, ODT |
+| Slides | PPTX, PPT | PDF, PNG, JPG |
+| Spreadsheets | XLSX, XLS, ODS, CSV, TSV | XLSX, ODS, CSV, TSV, PDF, HTML |
+| Subtitles | SRT, VTT | SRT, VTT, TXT |
+| Archives | ZIP, TAR, TAR.GZ, GZIP, RAR, 7Z | Extract, ZIP, TAR, TAR.GZ |
+
+### Tools
+
+| For | Tools |
+|---|---|
+| Images | Compress (to a target size or a percentage), Resize, Crop, Adjust, Annotate, Redact, Read QR, Make PDF (several images into one PDF), Collage |
+| Audio and video | Compress, Trim, Split, Join, Speed, Crop Video, Snapshot, Redact Video, Remove Audio, Normalize (loudness), Bleep, Channels (mono/stereo) |
+| PDF | Compress PDF, Merge PDFs, Split PDF, Organize Pages, Redact PDF (the text under a box is really removed, not just covered) |
+| Metadata | Metadata Report, Edit Metadata, Remove Metadata, for images, audio, video, PDF and Office files |
+| Anything | Compress to Archive (ZIP, TAR.GZ, TAR, GZIP) |
+
+### Actions
+
+AirDrop, Float (the shelf), Copy, Move to…, Copy Path, and open the folder in Terminal (or another
+terminal app chosen in Settings).
+
+## Settings
+
+Open **Settings…** from the menu bar icon.
+
+- **General:** which keys open each wheel (or turn a wheel off), the ⌃⌥Space shortcut, sounds,
+  revealing results in Finder, hiding the menu bar icon, a solid instead of translucent look, and
+  opening at login.
+- **Output:** JPEG/HEIC/WebP quality, the resolution of images made from PDF pages, and the terminal
+  app used by the Terminal action.
+- **Folders:** the folders FileOps may save into.
+- **About:** the version and the licences of the bundled libraries.
+
+If you hide the menu bar icon, open FileOps again (from Spotlight, or `fileops` in Terminal) to get
+back to Settings.
+
+## Privacy: how FileOps stays offline
+
+- **The app is sandboxed with no network entitlement.** macOS refuses every connection it tries to
+  make, at the system level. You can check this yourself:
+  `codesign -d --entitlements - "$(brew --prefix)/opt/fileops/FileOps.app"`
+- **Audio and video are handled by a bundled FFmpeg helper** that runs inside the same sandbox and
+  is built with networking compiled out (`--disable-network`), with only the formats FileOps needs.
+- Everything else uses macOS's own frameworks (ImageIO, PDFKit, AVFoundation, Core Image, Vision
+  for QR codes, libarchive), all of which work offline.
+- No analytics, telemetry, accounts, crash reporting or update pings. Homebrew installs have no
+  network code at all.
+- Builds from source include an optional **Check for Updates…** for the bundled libraries; it is the
+  only part that goes online, and only when you open it. See
+  [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#updating-the-bundled-libraries).
+
+## Limitations
+
+- PDF → DOCX, PPTX and XLSX rebuild the layout by estimation: text and images come across, complex
+  layouts may not match exactly.
+- Slides are drawn by FileOps itself and support a common subset of PowerPoint features (shapes,
+  text, pictures, tables, groups); unusual effects may look simpler.
+- Pages documents can be read but not written (FileOps saves DOCX, which Pages opens).
+- PDF/A output follows the PDF/A-2b rules but hasn't been checked by an independent validator.
+- Apple silicon only.
+
+## Troubleshooting
+
+- **Nothing happens when I tap Shift.** The wheel opens only *while files are being dragged*, so keep
+  the mouse button down. Also check the icon is in the menu bar (run `fileops`) and the keys in
+  Settings → General.
+- **"No permission to save in …".** Allow that folder (or a parent) in Settings → Folders.
+- **⌃⌥Space beeps.** Nothing is selected in Finder, or FileOps isn't allowed to read Finder's
+  selection: System Settings → Privacy & Security → Automation → FileOps → Finder.
+- **A format I expected isn't on the wheel.** The wheel only shows what works for every file being
+  dragged; try one file at a time.
 
 ## Uninstalling
 
-Quit FileOps (menu bar icon → Quit), then:
+Quit FileOps (menu bar icon → Quit FileOps), then:
 
 ```bash
 brew uninstall fileops
 ```
-```bash
-rm -f /Applications/FileOps.app
-```
 
-(the second line only if you made the `/Applications` link). Built from source instead? Delete
-`FileOps.app` and the cloned folder. Settings live in `~/Library/Containers/local.fileops.FileOps`;
-move that folder to the Trash in Finder to remove them too.
+If you made the `/Applications` link, also run `rm -f /Applications/FileOps.app`. Your settings
+live in `~/Library/Containers/local.fileops.FileOps`; move that folder to the Trash in Finder to
+remove them too. Files you converted are never touched.
 
-## Privacy
+## Building from source and contributing
 
-- The app and its FFmpeg helper are sandboxed with no `network` entitlement; FFmpeg is also built
-  with `--disable-network`.
-- No analytics, telemetry, accounts or crash reporting.
-- In builds from source, only **Check for Updates…** goes online, through two small helper services that start only when you
-  open that window: one reads the projects' public release pages (sandboxed, no access to your
-  files), the other runs the upgrade build. Nothing about you or your files is sent.
-
-You can verify the entitlements yourself:
-
-```bash
-codesign -d --entitlements - build/FileOps.app
-codesign -d --entitlements - build/FileOps.app/Contents/Helpers/ffmpeg
-```
-
-## Tests
-
-The test scripts generate their own sample files and run every converter and tool through a
-command-line build (`fileops-cli`):
-
-```bash
-scripts/test_all.sh      # every suite plus a check that the app makes no network connections
-scripts/test_images.sh   # or one suite at a time: images, media, pdf, docs, slides, archives
-```
-
-## Project layout
-
-```
-Sources/FileOpsCore/        converters and tools (no UI)
-Sources/FileOpsApp/         menu bar app, wheel, editors, settings
-Sources/UpdateCheckService/ looks up the latest library versions
-Sources/UpdaterService/     runs an upgrade in the background
-Sources/fileops-cli/        command-line front end used by the tests
-Resources/                  Info.plist and entitlements
-scripts/                    build, bundle, update, release and test scripts
-```
-
-## Releasing a new version (maintainer)
-
-1. Update `CFBundleShortVersionString` in `Resources/Info.plist`, commit, then tag and push:
-   `git tag v0.2.0 && git push origin main v0.2.0`
-2. Write the formula with every download pinned by checksum, straight into the tap repository:
-   `scripts/make_formula.sh 0.2.0 ../homebrew-tap/Formula/fileops.rb`
-3. Commit and push the tap repository. Users get the new version with `brew upgrade fileops`.
+[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) covers building FileOps yourself, running the tests, how
+the code is organised, updating the bundled libraries and releasing a new version.
 
 ## Licence
 
@@ -223,4 +226,4 @@ in every copy and in substantial parts of it.
 
 The audio/video helper bundled in the built app is made from third-party projects under their own
 licences: FFmpeg and LAME (LGPL 2.1), libvpx, Opus, libogg, libvorbis and libwebp (BSD-style). Their
-licence texts are copied into `FileOps.app/Contents/Resources/Licenses/` when the app is built.
+licence texts are included in the app (Settings → About → Third-party licences).
