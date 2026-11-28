@@ -58,6 +58,31 @@ parent folder, such as your home folder, covers everything inside it).
 No Accessibility or Input Monitoring permission is needed. The only prompt you may see is macOS asking
 whether FileOps may read Finder's selection, for the ⌃⌥Space shortcut.
 
+## Install with Homebrew
+
+```bash
+brew install Garvit-Agr/tap/fileops
+```
+
+Homebrew downloads the source code, builds FileOps on your Mac (about 5 minutes the first time; the
+Xcode Command Line Tools are needed) and keeps it updated with `brew upgrade fileops`. Then start it:
+
+```bash
+fileops
+```
+
+To also find it in Spotlight and `/Applications`:
+
+```bash
+ln -sfn "$(brew --prefix)/opt/fileops/FileOps.app" /Applications/FileOps.app
+```
+
+Builds installed this way leave out Check for Updates' updater: Homebrew does that job, so the
+installed app has no network part at all.
+
+Don't have Homebrew? See step 2 under [Building from source](#building-from-source), or build it
+yourself with the steps there.
+
 ## Requirements
 
 - macOS 13 Ventura or later, Apple silicon
@@ -116,6 +141,7 @@ versions are listed in `scripts/vendor-packages.txt`. Temporary build files are 
 
 ## Updating the bundled libraries
 
+Installed with Homebrew? Just run `brew upgrade fileops`. For builds from source,
 **Check for Updates…** in the menu bar compares the libraries in the audio/video helper with their
 latest releases and lists old → new. You can ignore them, pick some or take them all. An upgrade
 downloads and builds the new versions in the background, tests them, swaps them in and restarts
@@ -128,12 +154,27 @@ compiled in that folder. The same can be done from the command line:
 scripts/check_updates.sh
 ```
 
+## Uninstalling
+
+Quit FileOps (menu bar icon → Quit), then:
+
+```bash
+brew uninstall fileops
+```
+```bash
+rm -f /Applications/FileOps.app
+```
+
+(the second line only if you made the `/Applications` link). Built from source instead? Delete
+`FileOps.app` and the cloned folder. Settings live in `~/Library/Containers/local.fileops.FileOps`;
+move that folder to the Trash in Finder to remove them too.
+
 ## Privacy
 
 - The app and its FFmpeg helper are sandboxed with no `network` entitlement; FFmpeg is also built
   with `--disable-network`.
 - No analytics, telemetry, accounts or crash reporting.
-- Only **Check for Updates…** goes online, through two small helper services that start only when you
+- In builds from source, only **Check for Updates…** goes online, through two small helper services that start only when you
   open that window: one reads the projects' public release pages (sandboxed, no access to your
   files), the other runs the upgrade build. Nothing about you or your files is sent.
 
@@ -163,8 +204,16 @@ Sources/UpdateCheckService/ looks up the latest library versions
 Sources/UpdaterService/     runs an upgrade in the background
 Sources/fileops-cli/        command-line front end used by the tests
 Resources/                  Info.plist and entitlements
-scripts/                    build, bundle, update and test scripts
+scripts/                    build, bundle, update, release and test scripts
 ```
+
+## Releasing a new version (maintainer)
+
+1. Update `CFBundleShortVersionString` in `Resources/Info.plist`, commit, then tag and push:
+   `git tag v0.2.0 && git push origin main v0.2.0`
+2. Write the formula with every download pinned by checksum, straight into the tap repository:
+   `scripts/make_formula.sh 0.2.0 ../homebrew-tap/Formula/fileops.rb`
+3. Commit and push the tap repository. Users get the new version with `brew upgrade fileops`.
 
 ## Licence
 

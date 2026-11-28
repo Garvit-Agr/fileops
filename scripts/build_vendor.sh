@@ -53,6 +53,12 @@ fetch() {
   local name=$1 url=$2
   mkdir -p "$SRC/$name"
   local file="$SRC/$name/${url:t}"
+  # VENDOR_SOURCES: a folder with the tarballs already downloaded (the Homebrew formula fetches and
+  # checksums them itself), so the build never goes online.
+  if [[ -n ${VENDOR_SOURCES:-} ]]; then
+    [[ -s $VENDOR_SOURCES/${url:t} ]] || { echo "error: ${url:t} is missing from $VENDOR_SOURCES" >&2; exit 1; }
+    cp "$VENDOR_SOURCES/${url:t}" "$file"
+  fi
   # A stalled connection (under 2 KB/s for 30 s) is dropped and resumed instead of hanging for minutes.
   if [[ ! -s $file ]]; then
     curl -fsSL --connect-timeout 60 --speed-limit 2000 --speed-time 30 --retry 4 --retry-all-errors --retry-delay 2 \

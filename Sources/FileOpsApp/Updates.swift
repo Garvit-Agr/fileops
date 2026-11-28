@@ -39,6 +39,7 @@ struct LibraryVersion: Identifiable, Decodable {
 @MainActor final class UpdatesModel: ObservableObject {
     enum State: Equatable {
         case checking, failed(String), done
+        case homebrew   // installed with Homebrew: it updates the app, not this window
         case updating(Double, String, cancellable: Bool)
         case finished(ok: Bool, String)
     }
@@ -53,7 +54,14 @@ struct LibraryVersion: Identifiable, Decodable {
     var outdated: [LibraryVersion] { rows.filter(\.isNewer) }
 
     /// Called when the window opens: an upgrade in progress or just finished is shown first.
+    static let brewCommand = "brew update && brew upgrade fileops"
+
+    static var installedWithHomebrew: Bool {
+        Bundle.main.object(forInfoDictionaryKey: "FileOpsInstalledWith") as? String == "Homebrew"
+    }
+
     func open() {
+        if Self.installedWithHomebrew { state = .homebrew; return }
         state = .checking; rows = []; selected = []
         guard let proxy = updaterProxy() else { check(); return }
         proxy.status { line in
@@ -196,6 +204,15 @@ struct UpdatesView: View {
             case .checking:
                 HStack(spacing: 8) { ProgressView().controlSize(.small); Text("Checking the release pages…") }
                     .frame(maxWidth: .infinity, minHeight: 160)
+            case .homebrew:
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("FileOps was installed with Homebrew, which keeps it and its libraries up to date. To update, run this in Terminal:")
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(UpdatesModel.brewCommand).font(.body.monospaced()).textSelection(.enabled)
+                        .padding(8).frame(maxWidth: .infinity, alignment: .leading)
+                        .background(RoundedRectangle(cornerRadius: 6).fill(Color.primary.opacity(0.06)))
+                }
+                .frame(maxWidth: .infinity, minHeight: 120, alignment: .leading)
             case .failed(let msg):
                 Text(msg).foregroundStyle(.secondary).frame(maxWidth: .infinity, minHeight: 160)
             case .done:
@@ -216,8 +233,10 @@ struct UpdatesView: View {
                 }
                 .frame(maxWidth: .infinity, minHeight: 160)
             }
-            Text("Checking reads only the projects' public release pages, in a separate part of FileOps with no access to your files. An upgrade downloads the source code of what changed (up to about 35 MB) and builds it on this Mac in the background, which takes a few minutes; FileOps restarts itself at the end, and the downloads and build files are deleted. If a build or test fails, the versions you have now stay in place.")
-                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            if model.state != .homebrew {
+                Text("Checking reads only the projects' public release pages, in a separate part of FileOps with no access to your files. An upgrade downloads the source code of what changed (up to about 35 MB) and builds it on this Mac in the background, which takes a few minutes; FileOps restarts itself at the end, and the downloads and build files are deleted. If a build or test fails, the versions you have now stay in place.")
+                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
             buttons
         }
         .padding(20)
@@ -260,6 +279,13 @@ struct UpdatesView: View {
     @ViewBuilder private var buttons: some View {
         HStack {
             switch model.state {
+            case .homebrew:
+                Button("Copy Command") {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(UpdatesModel.brewCommand, forType: .string)
+                }.glassButton()
+                Spacer()
+                Button("Close") { model.close() }.keyboardShortcut(.defaultAction).glassButton(prominent: true)
             case .checking:
                 Spacer()
                 Button("Close") { model.close() }.keyboardShortcut(.cancelAction).glassButton()
