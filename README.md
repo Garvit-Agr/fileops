@@ -7,6 +7,11 @@ the original.
 Everything happens on your Mac. FileOps runs in the macOS App Sandbox **without any network
 permission**, so the system itself stops it from connecting anywhere. Your files are never uploaded.
 
+<p align="center">
+  <img src="docs/wheel.gif" width="400" alt="The FileOps wheel: the Convert wheel for a photo offers PNG, HEIC, WebP, AVIF, TIFF, BMP, GIF and PDF; the Tools wheel offers Compress, Resize, Crop, Adjust, Annotate, Redact and Read QR; the Actions wheel offers AirDrop, Float, Copy, Move and Copy Path">
+  <br><sub>The Convert, Tools and Actions wheels for a photo</sub>
+</p>
+
 - [Install](#install)
 - [How it works](#how-it-works)
 - [What it can do](#what-it-can-do)

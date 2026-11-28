@@ -126,10 +126,11 @@ struct WheelView: View {
             ForEach(geo.segments, id: \.index) { s in
                 segment(items[s.index], s, hot: model.highlighted == s.index)
             }
-            centre
         }
         .frame(width: S, height: S)
         .glassGroup(spacing: 2, solid: solid)
+        // Outside the glass group: inside it, the glass is drawn over the centre's text.
+        .overlay(centre)
         .scaleEffect(model.appeared ? 1 : 0.55)
         .opacity(model.appeared ? 1 : 0)
         .animation(.spring(response: 0.32, dampingFraction: 0.72), value: model.appeared)
