@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- The update-check XPC service: outgoing connections only, and no access to any of your files.
+         It is the only FileOps process with a network entitlement, and it runs only when you click
+         "Check for Updates…". The app and its ffmpeg helper stay without network. -->
+    <key>com.apple.security.app-sandbox</key><true/>
+    <key>com.apple.security.network.client</key><true/>
+</dict>
+</plist>

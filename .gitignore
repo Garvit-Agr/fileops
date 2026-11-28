@@ -1,0 +1,9 @@
+.build/
+.swiftpm/
+build/
+.DS_Store
+Tests/out/
+vendor/
+vendor-build.log
+Tests/samples/
+Tests/drag-test/

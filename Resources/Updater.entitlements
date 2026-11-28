@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- The updater XPC service is deliberately NOT sandboxed (no app-sandbox key): it has to run the
+         compiler and rebuild the app in the project folder. It starts only from Check for Updates and
+         only runs scripts/check_updates.sh. The app and its ffmpeg helper stay sandboxed, without network. -->
+</dict>
+</plist>
